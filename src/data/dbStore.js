@@ -180,6 +180,24 @@ const populateDoc = (doc, targetColl, state) => {
     }
   }
 
+  if (targetColl === 'staffs') {
+    if (!populated.email) {
+      populated.email = populated.user?.email || (populated.employeeId ? `${populated.employeeId.toLowerCase()}@skool.edu.in` : 'staff@skool.edu.in');
+    }
+    if (!populated.phone) {
+      populated.phone = populated.user?.phone || '+91 98765 43210';
+    }
+  }
+
+  if (targetColl === 'students') {
+    if (!populated.email) {
+      populated.email = populated.user?.email || `${(populated.admissionNo || 'stu').toLowerCase()}@skool.edu.in`;
+    }
+    if (!populated.className && populated.grade && populated.section) {
+      populated.className = `${populated.grade}-${populated.section}`;
+    }
+  }
+
   return populated;
 };
 
