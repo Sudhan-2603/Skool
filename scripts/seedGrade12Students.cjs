@@ -1,6 +1,4 @@
 const { MongoClient } = require('mongodb');
-const fs = require('fs');
-const path = require('path');
 require('dotenv').config();
 
 async function run() {
@@ -733,24 +731,8 @@ async function run() {
   console.log(`📊 Grade 12 students in database: ${total12}`);
   console.log(`📊 Total students across all classes in database: ${totalAll}`);
 
-  // Also export full updated database into liveDbData.js
-  const collections = [
-    'users', 'students', 'staffs', 'classes', 'subjects', 'attendances',
-    'fees', 'exams', 'grades', 'timetables', 'events', 'notices',
-    'leaves', 'library', 'transport', 'hostel', 'settings', 'admissions'
-  ];
-
-  const fullData = {};
-  for (const col of collections) {
-    fullData[col] = await db.collection(col).find({}).toArray();
-  }
-
-  const fileContent = `export const liveDbData = ${JSON.stringify(fullData, null, 2)};\n`;
-  const destPath = path.join(__dirname, '..', 'src', 'data', 'liveDbData.js');
-  fs.writeFileSync(destPath, fileContent, 'utf8');
-  console.log(`✅ Successfully synchronized ${destPath} with latest MongoDB Atlas records`);
-
   await client.close();
 }
 
 run().catch(console.error);
+

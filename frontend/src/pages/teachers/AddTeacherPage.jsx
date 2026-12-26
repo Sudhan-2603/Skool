@@ -40,13 +40,11 @@ const AddTeacherPage = () => {
         ...formData,
         role: 'teacher',
         employeeId: formData.employeeId || `TCH-${Math.floor(Math.random() * 10000)}`,
-        user: '60d0fe4f5311236168a109ca', // Dummy user ID for demo
       });
       showToast('Teacher added successfully!', 'success');
       navigate('/teachers');
     } catch (err) {
-      showToast(err.message || 'Failed to add teacher. Using offline mode.', 'error');
-      navigate('/teachers');
+      showToast(err.message || 'Failed to add teacher.', 'error');
     } finally {
       setLoading(false);
     }
@@ -103,6 +101,12 @@ const AddTeacherPage = () => {
                 <input type="email" name="email" className="form-input" value={formData.email} onChange={handleChange} />
               </div>
               <div className="form-group">
+                <label>Initial password (optional)</label>
+                <input type="password" name="password" className="form-input" minLength={6}
+                  autoComplete="new-password" value={formData.password || ''} onChange={handleChange}
+                  placeholder="Set with email to create a login" />
+              </div>
+              <div className="form-group">
                 <label>Contact Phone</label>
                 <input type="tel" name="phone" className="form-input" value={formData.phone} onChange={handleChange} />
               </div>
@@ -123,3 +127,4 @@ const AddTeacherPage = () => {
 };
 
 export default AddTeacherPage;
+

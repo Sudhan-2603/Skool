@@ -43,16 +43,13 @@ const AddStudentPage = () => {
       await createStudent({
         ...formData,
         admissionNo: formData.admissionNo || `STU-${Math.floor(Math.random() * 10000)}`,
-        user: '60d0fe4f5311236168a109ca', // Dummy user ID to pass mongoose validation for demo
       });
       
       showToast('Student added successfully!', 'success');
       // Navigate to class details/management as requested
       navigate('/classes');
     } catch (err) {
-      showToast(err.message || 'Failed to add student. Using offline mode.', 'error');
-      // Navigate anyway for demo if it fails (offline mode fallback)
-      navigate('/classes');
+      showToast(err.message || 'Failed to add student.', 'error');
     } finally {
       setLoading(false);
     }
@@ -147,6 +144,12 @@ const AddStudentPage = () => {
                   value={formData.email}
                   onChange={handleChange}
                 />
+              </div>
+              <div className="form-group">
+                <label>Initial password (optional)</label>
+                <input type="password" name="password" className="form-input" minLength={6}
+                  autoComplete="new-password" value={formData.password || ''} onChange={handleChange}
+                  placeholder="Set with email to create a login" />
               </div>
 
               <div className="form-group">
@@ -257,3 +260,4 @@ const AddStudentPage = () => {
 };
 
 export default AddStudentPage;
+

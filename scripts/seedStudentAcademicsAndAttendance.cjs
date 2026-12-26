@@ -1,6 +1,4 @@
 const { MongoClient } = require('mongodb');
-const fs = require('fs');
-const path = require('path');
 require('dotenv').config();
 
 async function run() {
@@ -135,24 +133,8 @@ async function run() {
   await db.collection('attendances').insertMany(attendancesToInsert);
   console.log(`✅ Stored ${attendancesToInsert.length} attendance records into MongoDB Atlas`);
 
-  // Also sync liveDbData.js
-  const collections = [
-    'users', 'students', 'staffs', 'classes', 'subjects', 'attendances',
-    'examresults', 'fees', 'exams', 'grades', 'timetables', 'events', 'notices',
-    'leaves', 'library', 'transport', 'hostel', 'settings', 'admissions'
-  ];
-
-  const fullData = {};
-  for (const col of collections) {
-    fullData[col] = await db.collection(col).find({}).toArray();
-  }
-
-  const fileContent = `export const liveDbData = ${JSON.stringify(fullData, null, 2)};\n`;
-  const destPath = path.join(__dirname, '..', 'src', 'data', 'liveDbData.js');
-  fs.writeFileSync(destPath, fileContent, 'utf8');
-  console.log(`✅ Successfully updated ${destPath} with live MongoDB Atlas records`);
-
   await client.close();
 }
 
 run().catch(console.error);
+

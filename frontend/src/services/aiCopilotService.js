@@ -1,5 +1,6 @@
-import { getDatabaseState, createLocalItem, updateLocalItem } from '../data/dbStore';
-import { isUserAdmin } from './api';
+import {
+  isUserAdmin, getStudents, getFees, getAttendance, getResults, getStaff, getClasses, createNotice,
+} from './api';
 
 // Available UI optimization themes per user
 export const UI_THEMES = {
@@ -156,7 +157,7 @@ export const applyUserUIPreferences = (preferences) => {
 export const processAIQuery = async (queryText, userContext) => {
   const text = (queryText || '').trim().toLowerCase();
   const { email, role, name } = userContext;
-  const db = getDatabaseState();
+
 
   const userIsAdmin = role === 'admin' || isUserAdmin(email);
   const userIsStaff = role === 'staff' || role === 'teacher';
@@ -230,7 +231,7 @@ export const processAIQuery = async (queryText, userContext) => {
     // Authorized Admin or Staff Edit Handler
     if (text.includes('notice') || text.includes('announcement')) {
       const noticeTitle = queryText.replace(/add notice|create notice|post notice/gi, '').trim() || 'Urgent School Update';
-      const created = createLocalItem('notices', {
+      const { item: created } = await createNotice({
         title: noticeTitle,
         description: `Posted via AI Copilot by ${name || 'Administrator'}`,
         category: 'Urgent',
@@ -248,6 +249,14 @@ export const processAIQuery = async (queryText, userContext) => {
       message: `🛡️ **Authorized Administrator / Staff Action**\n\nYou have verified edit permissions. You can modify records directly through the dedicated management panels (Students, Staff, Classes, Fees) or specify the exact record to update.`
     };
   }
+
+  const [students, fees, attendance, results, staff, classes] = await Promise.all([
+    getStudents(), getFees(), getAttendance(), getResults(), getStaff(), getClasses(),
+  ]);
+  const db = {
+    students: students.items, fees: fees.items, attendances: attendance.items,
+    examresults: results.items, staffs: staff.items, classes: classes.items,
+  };
 
   // 3. "Search My Data" & Personal Data Inquiry
   if (
@@ -377,3 +386,4 @@ export const processAIQuery = async (queryText, userContext) => {
       `${userIsAdmin || userIsStaff ? `• ✏️ **"Post notice [title]"** - Add school updates directly.` : `• 🔒 *Edit access is reserved for Admin and Staff.*`}`
   };
 };
+

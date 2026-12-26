@@ -25,23 +25,22 @@ import {
   ProgressChannelList
 } from '../../components/common/GlassCharts';
 import { getDashboardStats } from '../../services/api';
-import { liveDbData } from '../../data/liveDbData.js';
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [timeFilter, setTimeFilter] = useState('This Month');
   const [statsData, setStatsData] = useState({
-    totalStudents: liveDbData.students?.length || 51,
-    totalStaff: liveDbData.staffs?.length || 13,
-    totalClasses: liveDbData.classes?.length || 11,
-    totalRevenue: 77000,
+    totalStudents: 0,
+    totalStaff: 0,
+    totalClasses: 0,
+    totalRevenue: 0,
     attendanceRate: '95.0%',
     revenueDistribution: [],
     enrollmentFunnel: null,
     classDistribution: [],
-    recentStudents: liveDbData.students?.slice(0, 5) || [],
-    recentNotices: liveDbData.notices?.slice(0, 5) || []
+    recentStudents: [],
+    recentNotices: []
   });
 
   useEffect(() => {
@@ -76,7 +75,7 @@ const AdminDashboard = () => {
   const stats = [
     {
       title: 'Total Enrolled Students',
-      value: `${statsData.totalStudents || 51} Students`,
+      value: `${statsData.totalStudents} Students`,
       change: 'Current Academic Term',
       positive: true,
       badge: 'Active',
@@ -86,7 +85,7 @@ const AdminDashboard = () => {
     },
     {
       title: 'Faculty & Staff Members',
-      value: `${statsData.totalStaff || 13} Staff Members`,
+      value: `${statsData.totalStaff} Staff Members`,
       change: 'Verified Accounts',
       positive: true,
       accent: 'indigo',
@@ -95,7 +94,7 @@ const AdminDashboard = () => {
     },
     {
       title: 'Fee Revenue Collected',
-      value: `₹${(statsData.totalRevenue || 77000).toLocaleString()}`,
+      value: `₹${(statsData.totalRevenue).toLocaleString()}`,
       change: `${timeFilter} Collections`,
       positive: true,
       accent: 'emerald',
@@ -104,7 +103,7 @@ const AdminDashboard = () => {
     },
     {
       title: 'Active Classes & Sections',
-      value: `${statsData.totalClasses || 11} Classes`,
+      value: `${statsData.totalClasses} Classes`,
       change: 'Active Curriculums',
       positive: true,
       accent: 'amber',
@@ -178,7 +177,7 @@ const AdminDashboard = () => {
             </select>
           </div>
           <DonutRingChart
-            centerValue={`₹${(statsData.totalRevenue || 0).toLocaleString()}`}
+            centerValue={`₹${(statsData.totalRevenue).toLocaleString()}`}
             centerLabel={`${timeFilter} Collections`}
             currency="₹"
             segments={statsData.revenueDistribution || []}
@@ -318,3 +317,4 @@ const AdminDashboard = () => {
 };
 
 export default AdminDashboard;
+

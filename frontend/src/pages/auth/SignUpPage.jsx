@@ -74,12 +74,9 @@ const SignUpPage = () => {
     setError(null);
     setLoading(true);
     try {
-      const { user } = await signInWithGoogle();
-      const email = (user.email || '').toLowerCase();
-      localStorage.setItem('preskool-role', 'student');
-      localStorage.setItem('preskool-email', email);
-      localStorage.setItem('preskool-user-name', user.displayName || email.split('@')[0]);
-      navigate('/dashboard/student');
+      const { role } = await signInWithGoogle();
+      const paths = { admin: '/dashboard', teacher: '/dashboard/teacher', staff: '/dashboard/staff' };
+      navigate(paths[role] || '/dashboard/student');
     } catch (err) {
       setError(err.message || "Google sign-up failed. Please sign up using email & password.");
     } finally {
@@ -91,10 +88,9 @@ const SignUpPage = () => {
     setError(null);
     setLoading(true);
     try {
-      const { user, role: resRole } = await signInWithFacebook();
-      const email = (user.email || '').toLowerCase();
-      const role = resRole || (email.includes('teacher') ? 'teacher' : email.includes('staff') ? 'staff' : 'student');
-      navigate(role === 'admin' ? '/dashboard' : role === 'teacher' ? '/dashboard/teacher' : role === 'staff' ? '/dashboard/staff' : '/dashboard/student');
+      const { role } = await signInWithFacebook();
+      const paths = { admin: '/dashboard', teacher: '/dashboard/teacher', staff: '/dashboard/staff' };
+      navigate(paths[role] || '/dashboard/student');
     } catch (err) {
       console.error("Facebook Sign-Up error:", err);
       if (err.code === 'auth/unauthorized-domain') {
@@ -263,3 +259,4 @@ const SignUpPage = () => {
 };
 
 export default SignUpPage;
+
