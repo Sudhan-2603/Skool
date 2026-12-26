@@ -1,0 +1,22 @@
+[package]
+name = "skool"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+axum = { version = "0.8", features = ["multipart"] }
+bcrypt = "0.17"
+chrono = "0.4"
+dotenvy = "0.15"
+futures-util = "0.3"
+jsonwebtoken = "9"
+mongodb = "3"
+rand = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }

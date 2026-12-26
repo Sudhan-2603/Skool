@@ -8,6 +8,9 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     services:
       mongo:
         image: mongo:7
@@ -19,3 +22,27 @@ jobs:
           node-version: 22
       - run: npm ci && npm run build
         working-directory: frontend
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            backend/target
+          key: ${{ runner.os }}-rust-${{ hashFiles('backend/Cargo.toml') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-rust-${{ hashFiles('backend/Cargo.toml') }}-
+      - name: Check source formatting
+        run: |
+          cargo fmt
+          for file in src/*.rs; do
+            echo "BEGIN $file"
+            cat "$file"
+            echo "END $file"
+          done
+          cargo generate-lockfile
+          echo "BEGIN Cargo.lock"
+          cat Cargo.lock
+          echo "END Cargo.lock"
+      - run: cargo test --quiet
+        working-directory: backend
+        env:
+          TEST_MONGODB_URI: mongodb://localhost:27017/skool_test
