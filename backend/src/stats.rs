@@ -1,4 +1,3 @@
-    Updating crates.io index
 use super::*;
 pub async fn load(app: &App, c: &str, filter: Document) -> Result<Vec<Value>> {
     let sort = match c {
