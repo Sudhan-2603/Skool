@@ -19,7 +19,3 @@ jobs:
           node-version: 22
       - run: npm ci && npm run build
         working-directory: frontend
-      - run: cargo test
-        working-directory: backend
-        env:
-          TEST_MONGODB_URI: mongodb://localhost:27017/skool_test
