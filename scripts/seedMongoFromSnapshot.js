@@ -20,9 +20,9 @@ const seedMongo = async () => {
     const db = mongoose.connection.db;
     console.log('Connected to database:', db.databaseName);
 
-    const snapshotPath = path.resolve(__dirname, '../src/data/dbSnapshot.json');
+    const snapshotPath = path.resolve(__dirname, 'dbSnapshot.json');
     if (!fs.existsSync(snapshotPath)) {
-      console.log('src/data/dbSnapshot.json has been removed as all data is stored in MongoDB Atlas.');
+      console.log('scripts/dbSnapshot.json has been removed as all data is stored in MongoDB Atlas.');
       await mongoose.disconnect();
       process.exit(0);
     }
@@ -131,3 +131,4 @@ const seedMongo = async () => {
 };
 
 seedMongo();
+

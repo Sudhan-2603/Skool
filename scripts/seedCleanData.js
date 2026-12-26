@@ -5,6 +5,7 @@ import { ObjectId } from 'mongodb';
 
 const seedCleanDatabase = async () => {
   try {
+    if (!process.env.SEED_PASSWORD) throw new Error('Set SEED_PASSWORD for test users');
     const mongoUri = process.env.MONGODB_URI;
     if (!mongoUri) {
       console.error('MONGODB_URI is not set');
@@ -24,7 +25,7 @@ const seedCleanDatabase = async () => {
     const salt = await bcrypt.genSalt(10);
 
     if (!adminUser) {
-      const pwd = await bcrypt.hash('1234qwer', salt);
+      const pwd = await bcrypt.hash(process.env.SEED_PASSWORD, salt);
       const res = await usersColl.insertOne({
         name: 'Admin User',
         email: 'admin@skool.edu.in',
@@ -39,7 +40,7 @@ const seedCleanDatabase = async () => {
     }
 
     if (!teacherUser) {
-      const pwd = await bcrypt.hash('Teacher@123', salt);
+      const pwd = await bcrypt.hash(process.env.SEED_PASSWORD, salt);
       const res = await usersColl.insertOne({
         name: 'Sarah Connor',
         email: 'staff@skool.edu',
@@ -54,7 +55,7 @@ const seedCleanDatabase = async () => {
     }
 
     if (!studentUser) {
-      const pwd = await bcrypt.hash('Student@123', salt);
+      const pwd = await bcrypt.hash(process.env.SEED_PASSWORD, salt);
       const res = await usersColl.insertOne({
         name: 'Sudhan S',
         email: '24104070@nec.edu.in',
@@ -71,7 +72,7 @@ const seedCleanDatabase = async () => {
     // Additional Staff & Faculty Users
     let staffUser2 = await usersColl.findOne({ email: 'registrar@skool.edu.in' });
     if (!staffUser2) {
-      const pwd = await bcrypt.hash('Staff@123', salt);
+      const pwd = await bcrypt.hash(process.env.SEED_PASSWORD, salt);
       const res = await usersColl.insertOne({
         name: 'Michael Adebayo',
         email: 'registrar@skool.edu.in',
@@ -87,7 +88,7 @@ const seedCleanDatabase = async () => {
 
     let teacherUser2 = await usersColl.findOne({ email: 'turing@skool.edu.in' });
     if (!teacherUser2) {
-      const pwd = await bcrypt.hash('Teacher@123', salt);
+      const pwd = await bcrypt.hash(process.env.SEED_PASSWORD, salt);
       const res = await usersColl.insertOne({
         name: 'Alan Turing',
         email: 'turing@skool.edu.in',
@@ -103,7 +104,7 @@ const seedCleanDatabase = async () => {
 
     let teacherUser3 = await usersColl.findOne({ email: 'vance@skool.edu.in' });
     if (!teacherUser3) {
-      const pwd = await bcrypt.hash('Teacher@123', salt);
+      const pwd = await bcrypt.hash(process.env.SEED_PASSWORD, salt);
       const res = await usersColl.insertOne({
         name: 'Albert Vance',
         email: 'vance@skool.edu.in',
@@ -130,7 +131,7 @@ const seedCleanDatabase = async () => {
     for (const sp of studentProfiles) {
       let u = await usersColl.findOne({ email: sp.email });
       if (!u) {
-        const pwd = await bcrypt.hash('Student@123', salt);
+        const pwd = await bcrypt.hash(process.env.SEED_PASSWORD, salt);
         const res = await usersColl.insertOne({
           name: sp.name,
           email: sp.email,
@@ -615,3 +616,4 @@ const seedCleanDatabase = async () => {
 };
 
 seedCleanDatabase();
+

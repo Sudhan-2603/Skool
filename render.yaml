@@ -1,16 +1,16 @@
 services:
   - type: web
     name: skool-backend
-    runtime: node
+    runtime: rust
+    rootDir: backend
     plan: free
-    buildCommand: npm install
-    startCommand: node server.js
+    buildCommand: cargo build --release
+    startCommand: ./target/release/skool
+    healthCheckPath: /api/health
     envVars:
       - key: MONGODB_URI
-        value: mongodb+srv://gomathisudhan552_db_user:sudhan@skool.g9mkgop.mongodb.net/skool?retryWrites=true&w=majority
-      - key: PORT
-        value: 5000
+        sync: false
       - key: JWT_SECRET
-        value: supersecretkey_skool_2026
-      - key: NODE_ENV
-        value: production
+        generateValue: true
+      - key: FIREBASE_WEB_API_KEY
+        sync: false
