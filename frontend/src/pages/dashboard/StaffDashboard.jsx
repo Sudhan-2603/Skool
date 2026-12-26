@@ -24,18 +24,7 @@ import {
   updateLeaveRequest,
   createLeaveRequest
 } from '../../services/api';
-import { queryLocalCollection } from '../../data/dbStore';
-import { liveDbData } from '../../data/liveDbData';
 import { exportToExcel } from '../../utils/exportToExcel';
-
-const getInitialCollection = (name) => {
-  try {
-    const res = queryLocalCollection(name);
-    const items = res?.items || (Array.isArray(res) ? res : []);
-    if (items.length > 0) return items;
-  } catch (e) {}
-  return liveDbData[name] || [];
-};
 
 const findLoggedInStaff = (staffList, loggedInEmail, loggedInUserName, activeStaffId) => {
   if (!staffList || staffList.length === 0) return null;
@@ -101,17 +90,16 @@ const StaffDashboard = () => {
   const [loading, setLoading] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
 
-  // Synchronously initialize all database collections directly from dbStore (0ms latency)
-  const [staffList, setStaffList] = useState(() => getInitialCollection('staff'));
-  const [studentsList, setStudentsList] = useState(() => getInitialCollection('students'));
-  const [classesList, setClassesList] = useState(() => getInitialCollection('classes'));
-  const [leavesList, setLeavesList] = useState(() => getInitialCollection('leaves'));
-  const [noticesList, setNoticesList] = useState(() => getInitialCollection('notices'));
-  const [attendanceRecords, setAttendanceRecords] = useState(() => getInitialCollection('attendance'));
-  const [libraryBooks, setLibraryBooks] = useState(() => getInitialCollection('librarybooks'));
-  const [transports, setTransports] = useState(() => getInitialCollection('transports'));
-  const [hostels, setHostels] = useState(() => getInitialCollection('hostels'));
-  const [payrolls, setPayrolls] = useState(() => getInitialCollection('payrolls'));
+  const [staffList, setStaffList] = useState([]);
+  const [studentsList, setStudentsList] = useState([]);
+  const [classesList, setClassesList] = useState([]);
+  const [leavesList, setLeavesList] = useState([]);
+  const [noticesList, setNoticesList] = useState([]);
+  const [attendanceRecords, setAttendanceRecords] = useState([]);
+  const [libraryBooks, setLibraryBooks] = useState([]);
+  const [transports, setTransports] = useState([]);
+  const [hostels, setHostels] = useState([]);
+  const [payrolls, setPayrolls] = useState([]);
 
   // Active Selected Staff
   const [selectedStaffId, setSelectedStaffId] = useState(() => {
@@ -344,11 +332,11 @@ const StaffDashboard = () => {
   // Approve / Reject Leave
   const handleUpdateLeaveStatus = async (leaveId, newStatus) => {
     try {
-      await updateLeaveRequest(leaveId, { status: newStatus }).catch(() => {});
+      await updateLeaveRequest(leaveId, { status: newStatus });
       setLeavesList(prev => prev.map(l => l._id === leaveId ? { ...l, status: newStatus } : l));
       showToast(`Leave request ${newStatus.toUpperCase()} successfully!`);
     } catch (err) {
-      showToast('Status updated locally');
+      showToast(err.message || 'Could not update leave');
     }
   };
 
@@ -372,9 +360,12 @@ const StaffDashboard = () => {
       createdAt: new Date().toISOString()
     };
     try {
-      await createLeaveRequest(newDoc).catch(() => {});
-    } catch (err) {}
-    setLeavesList(prev => [newDoc, ...prev]);
+      const { item } = await createLeaveRequest(newDoc);
+      setLeavesList(prev => [item, ...prev]);
+    } catch (err) {
+      showToast(err.message || 'Could not submit leave');
+      return;
+    }
     setApplyLeaveModalOpen(false);
     setLeaveFormData({
       type: 'Casual Leave',

@@ -122,7 +122,10 @@ pub async fn scope(app: &App, user: &User, c: &str) -> Result<Document> {
     if user.role == "admin" {
         return Ok(doc! {});
     }
-    if matches!(c, "users" | "payrolls" | "feedbacks") {
+    if c == "users" {
+        return Err(DENIED);
+    }
+    if matches!(c, "payrolls" | "feedbacks") {
         user.allow(&["staff"])?;
     }
     if matches!(user.role.as_str(), "teacher" | "staff") {
@@ -278,6 +281,15 @@ pub async fn read(
         }
     }
     populate(&app, &mut rows).await?;
+    if !matches!(u.role.as_str(), "admin" | "teacher" | "staff") {
+        for row in &mut rows {
+            for field in ["teacher", "staff", "postedBy"] {
+                if let Some(profile) = row.get_mut(field).and_then(Value::as_object_mut) {
+                    profile.retain(|k, _| matches!(k.as_str(), "_id" | "name" | "role" | "department" | "designation"));
+                }
+            }
+        }
+    }
     if key.is_some() {
         let mut v = rows.pop().ok_or(MISSING)?;
         if v[singular(c)].is_null() {
@@ -516,6 +528,17 @@ pub async fn write(
     let coll = app.table(c);
     let (d, status, msg) = match (m, key) {
         (Method::POST, None) => {
+            if !matches!(u.role.as_str(), "admin" | "teacher" | "staff") {
+                for (field, _) in LINKS {
+                    let obj = v.as_object_mut().ok_or(BAD)?;
+                    obj.remove(field);
+                    obj.remove(&format!("{field}Id"));
+                }
+                if c == "feedbacks" {
+                    v["studentId"] = u.profile["_id"].clone();
+                    v["studentName"] = u.profile["name"].clone();
+                }
+            }
             if c == "leaves" {
                 v["status"] = json!("pending");
                 v.as_object_mut().unwrap().remove("approvedBy");
@@ -563,7 +586,9 @@ pub async fn write(
         _ => return Err(MISSING),
     };
     let mut item = view(d);
-    populate(&app, std::slice::from_mut(&mut item)).await?;
+    if matches!(u.role.as_str(), "admin" | "teacher" | "staff") {
+        populate(&app, std::slice::from_mut(&mut item)).await?;
+    }
     let mut out =
         json!({"success":true,"message":msg,"item":item,"data":item,(raw):item,(singular(c)):item});
     if status == StatusCode::CREATED {
